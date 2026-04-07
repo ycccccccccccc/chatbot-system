@@ -6,6 +6,7 @@ django.setup()
 
 from fastapi import FastAPI
 from apps.users.routes import auth_router, users_router
+from apps.groups.routes import groups_router
 
 app = FastAPI(
     title="Chatbot API",
@@ -14,6 +15,7 @@ app = FastAPI(
 )
 app.include_router(auth_router)
 app.include_router(users_router)
+app.include_router(groups_router)
 
 @app.get("/")
 def root():
