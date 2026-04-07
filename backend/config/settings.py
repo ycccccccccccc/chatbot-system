@@ -32,7 +32,7 @@ INSTALLED_APPS = [
     # Local apps
     "apps.users",
     "apps.groups",
-    # "apps.files",
+    "apps.files",
     # "apps.conversations",
 ]
 
