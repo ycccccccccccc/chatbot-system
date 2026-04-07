@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from apps.users.routes import auth_router, users_router
 from apps.groups.routes import groups_router
 from apps.files.routes import files_router
+from apps.chats.routes import router as chats_router
 
 app = FastAPI(
     title="Chatbot API",
@@ -18,6 +19,7 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(groups_router)
 app.include_router(files_router)
+app.include_router(chats_router)
 
 @app.get("/")
 def root():

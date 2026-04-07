@@ -33,7 +33,7 @@ INSTALLED_APPS = [
     "apps.users",
     "apps.groups",
     "apps.files",
-    # "apps.conversations",
+    "apps.chats",
 ]
 
 MIDDLEWARE = [
