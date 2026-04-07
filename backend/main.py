@@ -15,10 +15,6 @@ app = FastAPI(
 app.include_router(auth_router)
 app.include_router(users_router)
 
-# app.include_router(users_router, prefix="/api/users", tags=["users"])
-# app.include_router(documents_router, prefix="/api/documents", tags=["documents"])
-# app.include_router(conversations_router, prefix="/api/conversations", tags=["conversations"])
-
 @app.get("/")
 def root():
     return {"message": "Health check successful!"}
