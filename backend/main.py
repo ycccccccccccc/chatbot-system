@@ -10,6 +10,13 @@ from apps.groups.routes import groups_router
 from apps.files.routes import files_router
 from apps.chats.routes import router as chats_router
 
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(name)s %(levelname)s %(message)s",
+)
+
 app = FastAPI(
     title="Chatbot API",
     description="RAG system for document management",

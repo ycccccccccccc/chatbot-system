@@ -1,6 +1,10 @@
 from datetime import timedelta
 import os
 from dotenv import load_dotenv
+from pathlib import Path
+
+ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
+loaded = load_dotenv(ENV_PATH)
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 load_dotenv(os.path.join(BASE_DIR, '.env'))
@@ -89,6 +93,20 @@ else:
             "NAME": os.path.join(BASE_DIR, "db.sqlite3"),
         }
     }
+
+# -------------------------------------------------
+# Cache
+# -------------------------------------------------
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://{}:{}/{}".format(
+            os.getenv("REDIS_HOST", "redis"),
+            os.getenv("REDIS_PORT", "6379"),
+            os.getenv("REDIS_DB", "0"),
+        ),
+    }
+}
 
 # -------------------------------------------------
 # Password validation

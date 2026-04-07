@@ -23,7 +23,7 @@ A RAG (Retrieval-Augmented Generation) system for finance document management, b
 chatbot-system/
 ├── backend/
 │   ├── apps/
-│   │   ├── conversations/     # Conversation + message models
+│   │   ├── chats/             # Chat + message models
 │   │   ├── files/             # UserFile, FileAccess models
 │   │   ├── groups/            # Group, GroupMembership models
 │   │   └── users/             # User model, auth routes

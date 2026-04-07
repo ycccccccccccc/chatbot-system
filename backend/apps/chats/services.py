@@ -1,4 +1,4 @@
-from .models import Conversation, Message, MessageFile
+from .models import Chat, Message, MessageFile
 from apps.files.models import UserFile, FileStatus
 from apps.files.services import _can_access
 
@@ -11,18 +11,18 @@ class PermissionError(Exception):
     pass
 
 
-# ── CONVERSATIONS ──────────────────────────────────────
+# ── ChatS ──────────────────────────────────────
 
 def get_my_chats(user):
-    return Conversation.objects.filter(
+    return Chat.objects.filter(
         owner=user
     ).order_by("-updated_at")
 
 
 def get_chat(chat_id, user):
     try:
-        chat = Conversation.objects.get(id=chat_id)
-    except Conversation.DoesNotExist:
+        chat = Chat.objects.get(id=chat_id)
+    except Chat.DoesNotExist:
         raise ChatError("Chat not found")
 
     if chat.owner != user:
@@ -32,7 +32,7 @@ def get_chat(chat_id, user):
 
 
 def create_chat(user, title=""):
-    return Conversation.objects.create(
+    return Chat.objects.create(
         owner=user,
         title=title,
     )
@@ -55,7 +55,7 @@ def delete_chat(chat_id, user):
 def get_messages(chat_id, user):
     chat = get_chat(chat_id, user)
     return (
-        Message.objects.filter(conversation=chat)
+        Message.objects.filter(chat=chat)
         .prefetch_related("message_files__file")
         .order_by("created_at")
     )
@@ -71,7 +71,7 @@ def send_message(chat_id, user, content, file_ids=None, uploaded_files=None):
     mentioned = _resolve_mentioned_files(file_ids or [], user)
 
     user_message = Message.objects.create(
-        conversation=chat,
+        chat=chat,
         role=Message.Role.USER,
         content=content,
     )
@@ -90,14 +90,17 @@ def send_message(chat_id, user, content, file_ids=None, uploaded_files=None):
             attachment_type=MessageFile.AttachmentType.MENTIONED,
         )
 
+    history = Message.objects.filter(chat=chat).order_by("created_at")
+
     assistant_content, source_files = _get_rag_response(
         chat=chat,
         user_message=content,
         context_files=list(uploaded_files or []) + mentioned,
+        history=history,
     )
 
     assistant_message = Message.objects.create(
-        conversation=chat,
+        chat=chat,
         role=Message.Role.ASSISTANT,
         content=assistant_content,
     )
@@ -118,7 +121,7 @@ def delete_message(message_id, user):
     except Message.DoesNotExist:
         raise ChatError("Message not found")
 
-    if message.conversation.owner != user:
+    if message.chat.owner != user:
         raise PermissionError("You do not have access to this message")
 
     message.delete()
@@ -145,24 +148,34 @@ def _resolve_mentioned_files(file_ids, user):
     return files
 
 
-def _get_rag_response(chat, user_message, context_files):
-    """
-    Placeholder — replace with LlamaIndex query engine.
-    Returns (assistant_content, source_files).
-    """
-    history = Message.objects.filter(
-        conversation=chat
-    ).order_by("created_at").values("role", "content")
+def _get_rag_response(chat, user_message, context_files, history):
+    from rag.query import basic_chat, one_time_chat, simple_chat
+    from apps.files.models import UserFile
 
-    # TODO: wire up LlamaIndex here
-    # from rag.query_engine import stream_response
-    # return stream_response(
-    #     message=user_message,
-    #     history=list(history),
-    #     files=context_files,
-    # )
+    file_ids = [str(f.id) for f in context_files]
+    owner_id = str(chat.owner.id)
 
-    return "RAG response placeholder", []
+    if not file_ids:
+        result = simple_chat(user_message)
+    elif history:
+        result = basic_chat(
+            message=user_message,
+            history=[{"role": m.role, "content": m.content} for m in history],
+            file_ids=file_ids or None,
+            owner_id=owner_id,
+        )
+    else:
+        result = one_time_chat(
+            message=user_message,
+            file_ids=file_ids or None,
+            owner_id=owner_id,
+        )
+
+    source_files = list(
+        UserFile.objects.filter(id__in=result["source_file_ids"])
+    )
+
+    return result["content"], source_files
 
 
 def _build_message_response(message):

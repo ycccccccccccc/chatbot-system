@@ -11,6 +11,22 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: chatbot_qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  redis:
+    image: redis:7-alpine
+    container_name: chatbot_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
   web:
     build:
       context: ./backend
@@ -24,6 +40,24 @@ services:
       - .env
     depends_on:
       - db
+      - redis
+      - qdrant
+
+  worker:
+    build:
+      context: ./backend
+    container_name: chatbot_worker
+    command: celery -A workers.tasks worker --loglevel=info
+    volumes:
+      - ./backend:/app
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+      - qdrant
 
 volumes:
   postgres_data:
+  qdrant_data:
+  redis_data:

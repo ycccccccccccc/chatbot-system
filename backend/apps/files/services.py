@@ -35,7 +35,7 @@ def get_file(file_id, user):
 
 
 def create_file(owner, upload, title):
-    return UserFile.objects.create(
+    file = UserFile.objects.create(
         title=title,
         file=upload,
         mime_type=upload.content_type or "",
@@ -43,6 +43,11 @@ def create_file(owner, upload, title):
         owner=owner,
         status=FileStatus.PENDING,
     )
+
+    from workers.tasks import ingest_file_task
+    ingest_file_task.delay(str(file.id))
+
+    return file
 
 
 def rename_file(file_id, user, title):
