@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from django.contrib.sessions.backends.db import SessionStore
-from asgiref.sync import sync_to_async
 from .schemas import (
     RegisterRequest, LoginRequest, UpdateMeRequest,
     UpdateStatusRequest, UpdateRoleRequest, UserResponse,
@@ -8,7 +7,7 @@ from .schemas import (
 from .services import (
     register_user, login_user, update_me,
     update_user_status, update_user_role,
-    soft_delete_user, get_user_list, AuthError,
+    soft_delete_user, AuthError,
 )
 from dependencies import get_current_user, require_role
 from .models import UserRole
