@@ -1,3 +1,4 @@
+from django.core.files.base import ContentFile
 from django.db import models as q
 from .models import UserFile, FileAccess, FileStatus
 
@@ -33,22 +34,25 @@ def get_file(file_id, user):
 
     return file
 
-
 def create_file(owner, upload, title):
+    contents = upload.file.read()
+
+    django_file = ContentFile(contents, name=upload.filename or title)
+
     file = UserFile.objects.create(
         title=title,
-        file=upload,
         mime_type=upload.content_type or "",
-        size_bytes=upload.size or 0,
+        size_bytes=len(contents),
         owner=owner,
         status=FileStatus.PENDING,
     )
+
+    file.file.save(upload.filename or title, django_file, save=True)
 
     from workers.tasks import ingest_file_task
     ingest_file_task.delay(str(file.id))
 
     return file
-
 
 def rename_file(file_id, user, title):
     file = get_file(file_id, user)

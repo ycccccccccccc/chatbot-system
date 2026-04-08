@@ -101,6 +101,27 @@ export default function ChatDetailPage() {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
   };
 
+    const FileTypeIcon = ({ name }: { name: string }) => {
+    const ext = name.split(".").pop()?.toLowerCase() || "";
+    const isImage = ["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(ext);
+    const isPdf = ext === "pdf";
+    const isDoc = ["doc", "docx"].includes(ext);
+    const isSheet = ["xls", "xlsx", "csv"].includes(ext);
+
+    const color = isImage ? "#5DCAA5" : isPdf ? "#E24B4A" : isDoc ? "#378ADD" : isSheet ? "#639922" : "#888";
+    const label = isImage ? "IMG" : isPdf ? "PDF" : isDoc ? "DOC" : isSheet ? "XLS" : ext.toUpperCase() || "FILE";
+
+    return (
+        <span style={{
+        fontSize: "9px", fontWeight: 700, color, background: `${color}22`,
+        border: `1px solid ${color}44`, borderRadius: "4px",
+        padding: "1px 4px", letterSpacing: "0.05em", flexShrink: 0,
+        }}>
+        {label}
+        </span>
+    );
+    };
+
   const allMessages = [...messages, ...optimisticMsgs];
   const canSend = (input.trim() || files.length > 0) && !sendMessage.isPending;
 
@@ -196,24 +217,55 @@ export default function ChatDetailPage() {
         {/* Input */}
         <div style={{ padding: "16px 24px 24px", background: "#0f0f0f" }}>
           <div style={{ maxWidth: "720px", margin: "0 auto" }}>
+            {/* File previews */}
             {files.length > 0 && (
-              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }}>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }}>
                 {files.map((f, i) => (
-                  <div key={i} className="fc" style={{ display: "flex", alignItems: "center", gap: "6px", padding: "5px 10px", background: "#1a1a1a", border: "1px solid #2a2a2a", borderRadius: "8px", fontSize: "12px", color: "#c8b89a" }}>
-                    <I.File />{f.name}
-                    <button onClick={() => setFiles(p => p.filter((_, j) => j !== i))} className="rf"
-                      style={{ background: "none", border: "none", color: "#555", cursor: "pointer", padding: "0 0 0 4px", opacity: 0, transition: "opacity .15s", display: "flex" }}>
-                      <I.X />
+                <div key={i}
+                    style={{
+                    display: "flex", alignItems: "center", gap: "6px",
+                    padding: "6px 10px", background: "#1a1a1a",
+                    border: "1px solid #2a2a2a", borderRadius: "8px",
+                    fontSize: "12px", color: "#c8b89a", maxWidth: "200px",
+                    }}>
+                    <FileTypeIcon name={f.name} />
+                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>
+                    {f.name}
+                    </span>
+                    <span style={{ fontSize: "10px", color: "#555", flexShrink: 0 }}>
+                    {(f.size / 1024).toFixed(0)}KB
+                    </span>
+                    <button
+                    onClick={() => setFiles(p => p.filter((_, j) => j !== i))}
+                    style={{
+                        background: "none", border: "none", color: "#666",
+                        cursor: "pointer", padding: "0 0 0 2px",
+                        display: "flex", flexShrink: 0,
+                        transition: "color .15s",
+                    }}
+                    onMouseEnter={e => (e.currentTarget.style.color = "#e24b4a")}
+                    onMouseLeave={e => (e.currentTarget.style.color = "#666")}>
+                    <I.X />
                     </button>
-                  </div>
+                </div>
                 ))}
-              </div>
+            </div>
             )}
 
             <div className="ia" style={{ display: "flex", alignItems: "flex-end", gap: "8px", background: "#141414", border: "1px solid #2a2a2a", borderRadius: "12px", padding: "8px 8px 8px 12px", transition: "border-color .15s" }}>
-              <input ref={fileInputRef} type="file" multiple
-                onChange={(e) => { if (e.target.files) setFiles(p => [...p, ...Array.from(e.target.files!)]); e.target.value = ""; }}
-                style={{ display: "none" }} />
+              <input 
+                ref={fileInputRef} 
+                type="file" 
+                multiple
+                onChange={(e) => { 
+                    if (e.target.files) {
+                    const selectedFiles = Array.from(e.target.files);
+                    setFiles(p => [...p, ...selectedFiles]); 
+                    }
+                    e.target.value = ""; 
+                }}
+                style={{ display: "none" }} 
+                />
               <button onClick={() => fileInputRef.current?.click()} className="nb"
                 style={{ background: "none", border: "none", color: "#555", cursor: "pointer", padding: "6px", borderRadius: "6px", display: "flex", flexShrink: 0 }}>
                 <I.Plus />
