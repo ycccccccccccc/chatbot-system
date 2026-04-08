@@ -1,21 +1,20 @@
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
 const client = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
-  withCredentials: true,   // ← required for session cookie
-  headers: {
-    "Content-Type": "application/json",
-  },
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000",
+  withCredentials: true,           // required for session cookie
+  headers: { "Content-Type": "application/json" },
 });
 
 client.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
+  (res) => res,
+  (err: AxiosError) => {
+    if (err.response?.status === 401 && typeof window !== "undefined") {
       window.location.href = "/login";
     }
-    return Promise.reject(error);
+    return Promise.reject(err);
   }
 );
-
+ 
 export default client;
+ 

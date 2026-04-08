@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, File
 from typing import Optional
 import uuid
 from dependencies import get_current_user
@@ -76,7 +76,7 @@ def list_messages(chat_id: str, user=Depends(get_current_user)):
 @router.post("/{chat_id}/messages")
 def send_message_route(
     chat_id: str,
-    content: str,
+    content: str = Form(...),
     file_ids: Optional[str] = None,        # comma-separated UUIDs for mentioned files
     uploads: list[UploadFile] = File([]),  # new file uploads
     user=Depends(get_current_user),

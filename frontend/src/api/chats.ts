@@ -1,5 +1,5 @@
 import client from "./client";
-import { Chat, Message } from "@/types/chat";
+import type { Chat, Message, SendMessageResponse } from "@/types/chat";
 
 export const chatsApi = {
   list: () =>
@@ -20,19 +20,21 @@ export const chatsApi = {
   getMessages: (chatId: string) =>
     client.get<Message[]>(`/api/chats/${chatId}/messages`),
 
-  sendMessage: (chatId: string, data: {
-    content: string;
-    file_ids?: string[];
-    uploads?: File[];
-  }) => {
+  sendMessage: (
+    chatId: string,
+    content: string,
+    fileIds?: string[],
+    uploads?: File[]
+  ) => {
     const form = new FormData();
-    form.append("content", data.content);
-    if (data.file_ids?.length) {
-      form.append("file_ids", data.file_ids.join(","));
-    }
-    data.uploads?.forEach((f) => form.append("uploads", f));
-    return client.post(`/api/chats/${chatId}/messages`, form, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    form.append("content", content);
+    if (fileIds?.length) form.append("file_ids", fileIds.join(","));
+    uploads?.forEach((f) => form.append("uploads", f));
+ 
+    return client.post<SendMessageResponse>(
+      `/api/chats/${chatId}/messages`,
+      form,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
   },
 };
