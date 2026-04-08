@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { User } from "@/types/user";
+import { persist } from "zustand/middleware";
+import type { User } from "@/types/user";
 
 interface AuthStore {
   user: User | null;
@@ -7,8 +8,16 @@ interface AuthStore {
   isAuthenticated: () => boolean;
 }
 
-export const useAuthStore = create<AuthStore>((set, get) => ({
-  user: null,
-  setUser: (user) => set({ user }),
-  isAuthenticated: () => !!get().user,
-}));
+export const useAuthStore = create<AuthStore>()(
+  persist(
+    (set, get) => ({
+      user: null,
+      setUser: (user) => set({ user }),
+      isAuthenticated: () => !!get().user,
+    }),
+    {
+      name: "auth-store",
+      partialize: (state) => ({ user: state.user }),
+    }
+  )
+);

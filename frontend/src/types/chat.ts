@@ -19,3 +19,8 @@ export interface Message {
   files: MessageFile[];
   created_at: string;
 }
+
+export interface SendMessageResponse {
+  user_message: Message;
+  assistant_message: Message;
+}

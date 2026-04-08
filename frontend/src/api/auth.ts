@@ -1,11 +1,11 @@
 import client from "./client";
-import { User } from "@/types/user";
+import type { User, LoginRequest, RegisterRequest } from "@/types/user";
 
 export const authApi = {
-  register: (data: { email: string; username: string; password: string }) =>
+  register: (data: RegisterRequest) =>
     client.post<User>("/api/auth/register", data),
 
-  login: (data: { email: string; password: string }) =>
+  login: (data: LoginRequest) =>
     client.post<User>("/api/auth/login", data),
 
   logout: () =>
