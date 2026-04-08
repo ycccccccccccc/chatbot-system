@@ -56,7 +56,7 @@ def login(body: LoginRequest, response: Response):
         key="sessionid",
         value=store.session_key,
         httponly=True,
-        secure=False,
+        secure=True,
         samesite="lax",
         max_age=3600,
     )
