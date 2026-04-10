@@ -10,6 +10,20 @@ const I = {
   Plus: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
   Chevron: ({ c }: { c: boolean }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: c ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}><polyline points="15 18 9 12 15 6"/></svg>,
   DB: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>,
+  Hub: () => (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+    </svg>
+  ),
+  Team: () => (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  ),
   Chat: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
   Loader: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ animation: "spin 1s linear infinite" }}><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>,
   Trash: () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>,
@@ -75,11 +89,28 @@ export default function Sidebar({ activeChatId }: SidebarProps) {
         </div>
 
         {/* Files */}
-        <div style={{ padding: "8px" }}>
+        <div style={{ padding: "0 8px" }}>
           <button onClick={() => router.push("/files")} className="nb"
             style={{ width: "100%", display: "flex", alignItems: "center", gap: "10px", padding: collapsed ? "8px" : "8px 12px", background: "none", border: "none", borderRadius: "8px", color: "#888", cursor: "pointer", fontSize: "13px", justifyContent: collapsed ? "center" : "flex-start" }}>
             <I.DB />
             {!collapsed && <span style={{ whiteSpace: "nowrap" }}>Files</span>}
+          </button>
+        </div>
+        {/* Hub */}
+        <div style={{ padding: "0 8px" }}>
+          <button onClick={() => router.push("/hub")} className="nb"
+            style={{ width: "100%", display: "flex", alignItems: "center", gap: "10px", padding: collapsed ? "8px" : "8px 12px", background: "none", border: "none", borderRadius: "8px", color: "#888", cursor: "pointer", fontSize: "13px", justifyContent: collapsed ? "center" : "flex-start" }}>
+            <I.Hub />
+            {!collapsed && <span style={{ whiteSpace: "nowrap" }}>Hub</span>}
+          </button>
+        </div>
+
+        {/* Team */}
+        <div style={{ padding: "0 8px 8px" }}>
+          <button onClick={() => router.push("/team")} className="nb"
+            style={{ width: "100%", display: "flex", alignItems: "center", gap: "10px", padding: collapsed ? "8px" : "8px 12px", background: "none", border: "none", borderRadius: "8px", color: "#888", cursor: "pointer", fontSize: "13px", justifyContent: collapsed ? "center" : "flex-start" }}>
+            <I.Team />
+            {!collapsed && <span style={{ whiteSpace: "nowrap" }}>Team</span>}
           </button>
         </div>
 
