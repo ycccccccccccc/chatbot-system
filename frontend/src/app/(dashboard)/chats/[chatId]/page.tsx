@@ -122,6 +122,93 @@ export default function ChatDetailPage() {
     );
     };
 
+    const renderContent = (text: string) => {
+        const lines = text.split("\n");
+        const elements: React.ReactNode[] = [];
+        let i = 0;
+
+        const renderInline = (line: string): React.ReactNode[] => {
+            const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+            return parts.map((part, idx) => {
+            if (part.startsWith("**") && part.endsWith("**"))
+                return <strong key={idx} style={{ fontWeight: 600, color: "#e8e6e1" }}>{part.slice(2, -2)}</strong>;
+            if (part.startsWith("*") && part.endsWith("*"))
+                return <em key={idx} style={{ fontStyle: "italic", color: "#c8b89a" }}>{part.slice(1, -1)}</em>;
+            if (part.startsWith("`") && part.endsWith("`"))
+                return <code key={idx} style={{ fontFamily: "monospace", fontSize: "12px", background: "#1e1e1e", padding: "1px 6px", borderRadius: "4px", color: "#5DCAA5" }}>{part.slice(1, -1)}</code>;
+            return <span key={idx}>{part}</span>;
+            });
+        };
+
+        while (i < lines.length) {
+            const line = lines[i];
+
+            // h2
+            if (line.startsWith("## ")) {
+            elements.push(
+                <div key={i} style={{ fontSize: "15px", fontWeight: 600, color: "#e8e6e1", margin: "18px 0 8px", borderBottom: "1px solid #1e1e1e", paddingBottom: "6px" }}>
+                {renderInline(line.slice(3))}
+                </div>
+            );
+            }
+            // h3
+            else if (line.startsWith("### ")) {
+            elements.push(
+                <div key={i} style={{ fontSize: "13px", fontWeight: 600, color: "#c8b89a", margin: "14px 0 6px", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                {renderInline(line.slice(4))}
+                </div>
+            );
+            }
+            // numbered list
+            else if (/^\d+\.\s/.test(line)) {
+            const num = line.match(/^(\d+)\./)?.[1];
+            const content = line.replace(/^\d+\.\s*/, "");
+            elements.push(
+                <div key={i} style={{ display: "flex", gap: "10px", margin: "4px 0", alignItems: "flex-start" }}>
+                <span style={{ color: "#c8b89a", fontWeight: 600, fontSize: "12px", minWidth: "18px", paddingTop: "1px" }}>{num}.</span>
+                <span style={{ flex: 1 }}>{renderInline(content)}</span>
+                </div>
+            );
+            }
+            // bullet list
+            else if (line.startsWith("*   ") || line.startsWith("-   ") || line.startsWith("*  ") || line.startsWith("- ")) {
+            const content = line.replace(/^[\*\-]\s+/, "");
+            elements.push(
+                <div key={i} style={{ display: "flex", gap: "10px", margin: "3px 0", alignItems: "flex-start" }}>
+                <span style={{ color: "#c8b89a", fontSize: "14px", minWidth: "12px", paddingTop: "1px" }}>·</span>
+                <span style={{ flex: 1 }}>{renderInline(content)}</span>
+                </div>
+            );
+            }
+            // indented bullet (sub-item)
+            else if (line.startsWith("    *") || line.startsWith("    -")) {
+            const content = line.replace(/^\s+[\*\-]\s+/, "");
+            elements.push(
+                <div key={i} style={{ display: "flex", gap: "10px", margin: "2px 0", alignItems: "flex-start", paddingLeft: "22px" }}>
+                <span style={{ color: "#555", fontSize: "12px", minWidth: "12px" }}>–</span>
+                <span style={{ flex: 1, color: "#aaa", fontSize: "13px" }}>{renderInline(content)}</span>
+                </div>
+            );
+            }
+            // empty line → spacing
+            else if (line.trim() === "") {
+            elements.push(<div key={i} style={{ height: "8px" }} />);
+            }
+            // normal paragraph
+            else {
+            elements.push(
+                <div key={i} style={{ margin: "3px 0", lineHeight: "1.65" }}>
+                {renderInline(line)}
+                </div>
+            );
+            }
+
+            i++;
+        }
+
+        return <div style={{ display: "flex", flexDirection: "column" }}>{elements}</div>;
+    };
+    
   const allMessages = [...messages, ...optimisticMsgs];
   const canSend = (input.trim() || files.length > 0) && !sendMessage.isPending;
 
@@ -196,8 +283,14 @@ export default function ChatDetailPage() {
                     ))}
                   </div>
                 )}
-                <div style={{ maxWidth: "85%", padding: "12px 16px", background: msg.role === "user" ? "#1e1e1e" : "#141414", border: `1px solid ${msg.role === "user" ? "#2a2a2a" : "#1e1e1e"}`, borderRadius: msg.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px", fontSize: "14px", lineHeight: "1.6", color: "#e8e6e1", whiteSpace: "pre-wrap" }}>
-                  {msg.content}
+                <div style={{
+                  maxWidth: "85%", padding: "12px 16px",
+                  background: msg.role === "user" ? "#1e1e1e" : "#141414",
+                  border: `1px solid ${msg.role === "user" ? "#2a2a2a" : "#1e1e1e"}`,
+                  borderRadius: msg.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+                  fontSize: "14px", lineHeight: "1.6", color: "#e8e6e1",
+                }}>
+                  {msg.role === "assistant" ? renderContent(msg.content) : msg.content}
                 </div>
               </div>
             ))}
